@@ -1,0 +1,35 @@
+title Enter Marks and Feedback
+
+actor "Marker" as M
+participant "Marking Manager" as MM
+participant "Project Permission Manager" as PPM
+participant "Marking Criteria Manager" as MCM
+participant "Project Manager" as PM
+participant "Notification Manager" as NM
+database "Database" as DB
+
+M->MM:open marking form
+MM->MCM:getMarkingCriteria(projectID)
+MCM->DB:read criteria
+MM-->M:form with one field per criterion
+M->MM:saveMarking(projectID, userID, criterionSections)
+MM->PPM:checkPermission(projectID, userID, ENTER_MARKS)
+PPM-->MM:allowed
+MM->MCM:calculateWeightedMark(projectID, criterionSections)
+MCM-->MM:overall weighted mark
+MM->DB:write form, status Draft
+M->MM:submitMarks(markingID)
+MM->DB:write form, status Submitted
+MM->NM:sendNotification(otherMarkerID, message)
+
+MM->MM:calculateMarkDifference(projectID)
+
+MM->MM:calculateFinalMark(projectID)
+MM->MM:saveFinalMark(projectID, mark)
+MM->DB:write final mark
+MM->PM:updateStatus(projectID, Marks Agreed)
+
+MM->PM:updateStatus(projectID, Discussion)
+MM->NM:sendNotification(supervisor and moderator)
+
+MM-->M:marks submitted
