@@ -1,0 +1,31 @@
+title Create Project
+
+actor "Staff user" as S
+participant "Project Manager" as PM
+participant "User Permission Manager" as UPM
+participant "Project Permission Manager" as PPM
+participant "Marking Criteria Manager" as MCM
+participant "Document Manager" as DM
+participant "Notification Manager" as NM
+database "Database" as DB
+
+S->PM:createProject(title, studentID, deadline)
+PM->UPM:checkPermission(userID, CREATE_PROJECT)
+UPM-->PM:allowed
+PM->DB:save project, status Created
+DB-->PM:projectID
+PM->PPM:addProjectRole(projectID, userID, Project Coordinator)
+PPM->DB:write project role
+PM->MCM:createMarkingCriteria(projectID, criteria)
+MCM->DB:write criteria
+PM->DM:uploadDocument(projectID, file)
+DM->DB:write document
+PM->PPM:addProjectRole(projectID, markerID, Supervisor)
+PPM->DB:write project role
+PM->NM:sendNotification(markerID, message)
+NM->DB:write notification
+PM->PPM:addProjectRole(projectID, markerID, Moderator)
+PPM->DB:write project role
+PM->NM:sendNotification(markerID, message)
+NM->DB:write notification
+PM-->S:project created with projectID

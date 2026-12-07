@@ -1,0 +1,35 @@
+title Edit Project
+
+actor "Project Coordinator" as PC
+participant "Project Manager" as PM
+participant "Project Permission Manager" as PPM
+participant "Marking Criteria Manager" as MCM
+participant "Document Manager" as DM
+participant "Notification Manager" as NM
+database "Database" as DB
+
+PC->PM:viewProject(projectID)
+PM->DB:read project
+PM->DM:getProjectDocuments(projectID)
+DM->DB:read documents
+PM-->PC:edit form with current details
+PC->PM:editProject(projectID, changes)
+PM->PPM:checkPermission(projectID, userID, EDIT_PROJECT)
+PPM-->PM:allowed
+
+PM->DB:write project details
+
+PM->PPM:removeProjectRole(projectID, oldUserID, role)
+PM->PPM:addProjectRole(projectID, newUserID, role)
+PPM->DB:write project roles
+
+PM->MCM:editMarkingCriteria(projectID, criteria)
+MCM->DB:write criteria
+
+PM->DM:deleteDocument(documentID)
+PM->DM:uploadDocument(projectID, file)
+DM->DB:write document
+
+PM->NM:sendNotification(userID, message)
+
+PM-->PC:project updated

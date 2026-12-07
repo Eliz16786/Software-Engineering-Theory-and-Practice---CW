@@ -1,0 +1,30 @@
+title Generate and Issue Student Report
+
+actor "Supervisor" as SUP
+participant "Report Manager" as RM
+participant "Project Permission Manager" as PPM
+participant "Marking Manager" as MM
+participant "Notification Manager" as NM
+participant "Project Manager" as PM
+database "Database" as DB
+actor "Student" as ST
+
+SUP->RM:createReport(projectID)
+RM->PPM:checkPermission(projectID, userID, CREATE_REPORT)
+PPM-->RM:allowed
+RM->DB:read project status
+DB-->RM:Marks Agreed
+RM->RM:compileFeedback(projectID)
+RM->MM:getFeedback(projectID)
+MM->DB:read submitted forms and final mark
+MM-->RM:feedback per criterion and final mark
+RM->DB:write report, status Draft
+SUP->RM:editReport(reportID, content)
+RM->DB:write report, status Completed
+SUP->RM:issueReport(reportID)
+RM->NM:sendEmail(supervisorID, studentEmail, report)
+NM-->ST:email with report and final mark
+RM->DB:write report, status Issued, issue date
+RM->PM:updateStatus(projectID, Completed)
+PM->DB:write status
+RM-->SUP:report issued
