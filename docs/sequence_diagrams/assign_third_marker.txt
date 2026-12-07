@@ -6,8 +6,6 @@ participant "Project Permission Manager" as PPM
 participant "Notification Manager" as NM
 database "Database" as DB
 
-PM->DB:write status
-PM->NM:sendNotification(coordinatorID, message)
 PC->PM:assignThirdMarker(projectID, userID)
 PM->PPM:checkPermission(projectID, coordinatorID, ASSIGN_THIRD_MARKER)
 PPM-->PM:allowed
