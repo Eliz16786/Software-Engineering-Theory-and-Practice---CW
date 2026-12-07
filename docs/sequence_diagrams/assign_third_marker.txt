@@ -1,13 +1,11 @@
 title Assign Third Marker
 
-actor "Supervisor" as SUP
 actor "Project Coordinator" as PC
 participant "Project Manager" as PM
 participant "Project Permission Manager" as PPM
 participant "Notification Manager" as NM
 database "Database" as DB
 
-SUP->PM:updateStatus(projectID, Awaiting Third Marker)
 PM->DB:write status
 PM->NM:sendNotification(coordinatorID, message)
 PC->PM:assignThirdMarker(projectID, userID)
