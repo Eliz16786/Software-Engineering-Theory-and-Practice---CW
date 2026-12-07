@@ -1,0 +1,23 @@
+title Assign Third Marker
+
+actor "Supervisor" as SUP
+actor "Project Coordinator" as PC
+participant "Project Manager" as PM
+participant "Project Permission Manager" as PPM
+participant "Notification Manager" as NM
+database "Database" as DB
+
+SUP->PM:updateStatus(projectID, Awaiting Third Marker)
+PM->DB:write status
+PM->NM:sendNotification(coordinatorID, message)
+PC->PM:assignThirdMarker(projectID, userID)
+PM->PPM:checkPermission(projectID, coordinatorID, ASSIGN_THIRD_MARKER)
+PPM-->PM:allowed
+PM->DB:read project status
+DB-->PM:Awaiting Third Marker
+PM->PPM:addProjectRole(projectID, userID, Third Marker)
+PPM->DB:write project role
+PM->DB:write status Third Marking
+PM->NM:sendNotification(userID, message)
+NM->DB:write notification
+PM-->PC:third marker assigned
